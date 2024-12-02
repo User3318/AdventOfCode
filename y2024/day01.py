@@ -18,10 +18,11 @@ def get_similarity_score(left: list, right: list) -> int:
     similarity = sum(n*right_count_dict[n] for n in left if n in right_count_dict)
     return similarity
 
-def parse_input() -> tuple[list[int], list[int]]:
+def parse_input(sample : bool = False) -> tuple[list[int], list[int]]:
     left_list = []
     right_list = []
-    with open("input.txt") as f:
+    file_to_open = "input.txt" if not sample else "sample_input.txt"
+    with open(file_to_open) as f:
         lines = f.readlines()
         for line in lines:
             l_split = line.split("   ")
@@ -30,8 +31,6 @@ def parse_input() -> tuple[list[int], list[int]]:
     return left_list, right_list
 
 if __name__ == "__main__":
-    left_list = [3,4,2,1,3,3]
-    right_list = [4,3,5,3,9,3]
     left_list, right_list = parse_input()
 
     total_distance = get_total_distance(left_list, right_list)
