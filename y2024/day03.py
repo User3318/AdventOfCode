@@ -1,9 +1,68 @@
-def parse_input(sample : bool = False) -> list[list[int]]:
+def try_parse_number(input_str: str, i: int) -> str:
+    number_chars = "0123456789"
+    for c_index in range(i,len(input_str)):
+        if input_str[c_index] not in number_chars:
+            return input_str[i:c_index]
+    return input_str[i:]
+
+def try_parse_mul_operation(input_str: str, i: int) -> int:
+    #"mul(" + number + "," + number + ")"
+    start_chars = "mul("
+    divide_char = ","
+    end_chars = ")"
+
+    c_index = i + len(start_chars)
+    if input_str[i:c_index] != start_chars:
+        return -1
+
+    number_a = try_parse_number(input_str, c_index)
+    if len(number_a) == 0: return -1
+    c_index += len(number_a)
+
+    if input_str[c_index] != divide_char: return -1
+    c_index += 1
+
+    number_b = try_parse_number(input_str, c_index)
+    if len(number_b) == 0: return -1
+    c_index += len(number_b)
+
+    if input_str[c_index] != end_chars: return -1
+    return int(number_a) * int(number_b)
+
+def try_parse_toggle_calculation(input_str: str, i: int) -> (int,bool):
+    #("do()") | ("don't")
+    do_calc_chars = "do()"
+    dont_calc_chars = "don't()"
+    if input_str[i:i + len(do_calc_chars)] == do_calc_chars:
+        return i + len(do_calc_chars), True
+    if input_str[i:i + len(dont_calc_chars)] == dont_calc_chars:
+        return i + len(dont_calc_chars), False
+    return 0, None
+
+def parse_mul_op_result(string_to_parse: str) -> int:
+    #Well formed = ("mul(" + number + "," + number + ")") | ("do()") | ("don't")
+    product_sum = 0
+    do_calculation = True
+    for i in range(len(string_to_parse)):
+        steps, do_calc_parse_res = try_parse_toggle_calculation(string_to_parse, i)
+        if do_calc_parse_res is not None:
+            i += steps
+            do_calculation = do_calc_parse_res
+            continue
+        if not do_calculation: continue
+
+        mul_res = try_parse_mul_operation(string_to_parse, i)
+        if mul_res != -1:
+            product_sum += mul_res
+    return product_sum
+
+
+def parse_input(sample : bool = False) -> str:
     file_to_open = "input.txt" if not sample else "sample_input.txt"
     with open(file_to_open) as f:
-        lines = f.readlines()
-        return [[[int(s) for s in line.split(" ")] for line in lines]]
+        return f.read()
 
 if __name__ == "__main__":
-    input_list = parse_input()
-    print(input_list)
+    input_string = parse_input(sample=False)
+    res = parse_mul_op_result(input_string)
+    print(res)
