@@ -78,6 +78,7 @@ def check_result(result: str, day: int, part: int = None):
 
 
 def solve_parts(day: int, *part_solvers: Callable[[str], str]) -> None:
+	finished = True
 	for part_index, part_solver in enumerate(part_solvers):
 		example_input_str, input_str = get_example_input(day, part_index + 1), get_input(day, part_index + 1)
 		example_output_str = get_example_output(day, part_index + 1)
@@ -87,4 +88,6 @@ def solve_parts(day: int, *part_solvers: Callable[[str], str]) -> None:
 
 		output_result_str = part_solver(input_str)
 
-		check_result(output_result_str, day, part_index + 1)
+		finished &= check_result(output_result_str, day, part_index + 1)
+	if finished:
+		print(f"Day {day} solved")
