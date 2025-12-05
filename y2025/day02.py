@@ -1,4 +1,6 @@
-from data.util import *
+from main import *
+
+day = 2
 
 def is_invalid_id_part_1(s: str) -> bool:
 	return s[:len(s) // 2] == s[len(s) // 2:]
@@ -31,4 +33,4 @@ def solve_part_2(input_str: str) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(2, solve_part_1, solve_part_2)
+	solve_parts(day, solve_part_1, solve_part_2)

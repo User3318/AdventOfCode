@@ -1,4 +1,6 @@
-from data.util import *
+from main import *
+
+day = 1
 
 def get_rotation_value(line: str) -> int:
 	if line[0] == 'L':
@@ -40,4 +42,4 @@ def solve_part_2(input_str: str) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(1, solve_part_1, solve_part_2)
+	solve_parts(day, solve_part_1, solve_part_2)

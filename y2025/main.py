@@ -1,5 +1,12 @@
+import datetime
+import importlib
 import os
+import subprocess
+import sys
+from inspect import isfunction
 from typing import Callable
+
+import dateutil
 
 
 def get_day_directory(day: int) -> str:
@@ -101,3 +108,22 @@ def solve_parts(day: int, *part_solvers: Callable[[str], str]) -> None:
 		finished &= check_result(output_result_str, day, part_index + 1)
 	if finished:
 		print(f"Day {day} solved")
+
+
+def init_empty_solution_template(solver_file: str, day: int) -> None:
+	print(f"Day {day} initialized")
+	template_text = open("data/day_template.py", "r").read()
+	open(solver_file, "w+").write(template_text.replace("day = 0", f"day = {day}"))
+
+def run_solution_for_day(solver_file: str, day: int) -> None:
+	print(f"Day {day} called")
+	subprocess.call(['python3', solver_file])
+
+
+if __name__ == '__main__':
+	day = int(sys.argv[1]) if len(sys.argv) > 1 else datetime.datetime.today().day
+	file_to_run = f"day{day:02d}.py"
+
+	if not os.path.isfile(file_to_run):
+		init_empty_solution_template(file_to_run, day)
+	run_solution_for_day(file_to_run, day)
