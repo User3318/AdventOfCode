@@ -2,65 +2,75 @@ import os
 from typing import Callable
 
 
-def get_text(dir: str, name: str, number: int, part: int = None) -> str:
-	file = f"{dir}/{name}{number}_{str(part) if part else ''}.txt"
+def get_day_directory(day: int) -> str:
+	return f"data/day{day:02d}"
+
+
+def get_text(file_name: str, day: int, part: int) -> str:
+	file = f"{get_day_directory(day)}/{file_name}_{part}.txt"
+	if not os.path.exists(get_day_directory(day)):
+		os.makedirs(get_day_directory(day))
 	if not os.path.exists(file):
 		open(file, 'w+').close()
 	return open(file, "r+").read()
 
 
-def write_text(text: str, dir: str, name: str, number: int, part: int = None) -> None:
-	file = f"{dir}/{name}{number}_{str(part) if part else ''}.txt"
+def write_text(text: str, file_name: str, day: int, part: int) -> None:
+	file = f"{get_day_directory(day)}/{file_name}_{part}.txt"
 	open(file, "w+").write(text)
 
 
-def append_text(text: str, dir: str, name: str, number: int, part: int = None) -> None:
-	file = f"{dir}/{name}{number}_{str(part) if part else ''}.txt"
+def append_text(text: str, file_name: str, day: int, part: int) -> None:
+	file = f"{get_day_directory(day)}/{file_name}_{part}.txt"
 	open(file, "a+").write(text)
 
 
-def get_example_input(day: int, part: int = None):
-	return get_text("data/input", "example", day, part)
+def get_example_input(day: int, part: int) -> str:
+	return get_text("example_input", day, part)
 
 
-def get_input(day: int, part: int = None):
-	return get_text("data/input", "input", day, part)
+def get_input(day: int, part: int) -> str:
+	return get_text("input", day, part)
 
 
-def get_output(day: int, part: int = None):
-	return get_text("data/output", "output", day, part)
+def get_output(day: int, part: int) -> str:
+	return get_text("output", day, part)
 
 
-def get_example_output(day: int, part: int = None):
-	return get_text("data/output", "example", day, part)
+def get_example_output(day: int, part: int) -> str:
+	return get_text("example_output", day, part)
 
 
-def write_output(text: str, day: int, part: int = None):
-	write_text(text, "data/output", "output", day, part)
+def write_output(text: str, day: int, part: int):
+	write_text(text, "output", day, part)
 
-def append_error(text: str, day: int, part: int = None):
-	error_history = get_text("data/error", "error", day, part)
+
+def append_to_error_history(text: str, day: int, part):
+	error_history = get_text("error_history", day, part)
 	new_error_history = ""
 	for line in error_history.split("\n"):
 		if line != text and line.strip() != "":
 			new_error_history += line + "\n"
 	new_error_history += text + "\n"
-	write_text(new_error_history, "data/error", "error", day, part)
+	write_text(new_error_history, "error_history", day, part)
 
-def is_text_in_error(text: str, day: int, part: int = None) -> bool:
-	error_text = get_text("data/error", "error", day, part)
+
+def is_text_in_error(text: str, day: int, part) -> bool:
+	error_text = get_text("error_history", day, part)
 	return any(text.strip() == t.strip() for t in error_text.split("\n"))
 
-def check_result(result: str, day: int, part: int = None):
+
+def check_result(result: str, day: int, part):
 	output_str = get_output(day, part)
-	if output_str == result:
-		print(f"Part {part}: {result} was already marked correct.")
-		return True
 
 	if is_text_in_error(result, day, part):
 		print(f"Part {part}: {result} was already marked incorrect.")
-		append_error(result, day, part)
+		append_to_error_history(result, day, part)
 		return False
+
+	if output_str == result:
+		print(f"Part {part}: {result} was already marked correct.")
+		return True
 
 	print(f"Part {part}: {result}")
 	answer = input("Was answer correct? (y/n): ")
@@ -72,7 +82,7 @@ def check_result(result: str, day: int, part: int = None):
 		print(f"Part {part}: {result} is now marked correct.")
 		return True
 	else:
-		append_error(result, day, part)
+		append_to_error_history(result, day, part)
 		print(f"Part {part}: {result} is now marked incorrect.")
 		return False
 
