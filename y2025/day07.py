@@ -18,7 +18,7 @@ def parse_input(input_str: str) -> tuple[tuple[int,int], set[tuple[int,int]]]:
 				splitters.add((x, y))
 	return start_pos, splitters
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	start_pos, splitters = parse_input(input_str)
 
 	count = 0
@@ -37,7 +37,7 @@ def solve_part_1(input_str: str) -> str:
 	return str(count)
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	start_pos, splitters = parse_input(input_str)
 
 	beams = {start_pos[0]: 1}

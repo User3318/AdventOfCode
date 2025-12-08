@@ -23,7 +23,7 @@ def get_neighbor_count(pos: tuple[int, int], map_dict: dict[tuple[int, int], int
 		count += map_dict.get((pos_x + x, pos_y + y), 0)
 	return count
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	map_dict = input_str_to_map_dict(input_str)
 
 	count = 0
@@ -33,7 +33,7 @@ def solve_part_1(input_str: str) -> str:
 	return str(count)
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	map_dict = input_str_to_map_dict(input_str)
 
 	count = 0

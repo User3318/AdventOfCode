@@ -5,7 +5,7 @@ day = 2
 def is_invalid_id_part_1(s: str) -> bool:
 	return s[:len(s) // 2] == s[len(s) // 2:]
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	res = 0
 	for id_range in input_str.strip().split(","):
 		start, end = id_range.split("-")
@@ -22,7 +22,7 @@ def is_invalid_id_part_2(s: str) -> bool:
 			return True
 	return False
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	res = 0
 	for id_range in input_str.strip().split(","):
 		start, end = id_range.split("-")

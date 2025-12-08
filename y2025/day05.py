@@ -9,7 +9,7 @@ def get_fresh_ranges_and_list(input_str: str) -> tuple[list[tuple[int, int]], li
 	ingredients = [int(i) for i in ingredients_str.splitlines()]
 	return fresh_ranges, ingredients
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	fresh_ranges, ingredients = get_fresh_ranges_and_list(input_str)
 
 	count = 0
@@ -19,7 +19,7 @@ def solve_part_1(input_str: str) -> str:
 	return str(count)
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	fresh_ranges, _ = get_fresh_ranges_and_list(input_str)
 
 	fresh_list = [fresh_ranges[0]]

@@ -12,7 +12,7 @@ def get_max_joltage_part_1(line: str) -> int:
 			second = c
 	return int(first) * 10 + int(second)
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	max_sum = 0
 	for line in input_str.splitlines():
 		max_sum += get_max_joltage_part_1(line)
@@ -29,7 +29,7 @@ def get_max_joltage_part_2(line: str) -> int:
 				break
 	return int(''.join(batteries))
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	max_sum = 0
 	for line in input_str.splitlines():
 		max_sum += get_max_joltage_part_2(line)

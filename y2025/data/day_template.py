@@ -2,11 +2,11 @@ from main import *
 
 day = 0
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	return NotImplemented
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	return NotImplemented
 
 

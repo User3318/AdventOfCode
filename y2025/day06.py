@@ -17,7 +17,7 @@ def parse_input_part_1(input_str: str) -> tuple[list[list[int]], list[str]]:
 			number_list[i].append(n)
 	return number_list, operation_list
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	number_list, operation_list = parse_input_part_1(input_str)
 
 	res = 0
@@ -49,7 +49,7 @@ def parse_input_part_2(input_str: str) -> tuple[list[list[int]], list[str]]:
 	return number_list, operation_list
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	number_list, operation_list = parse_input_part_2(input_str)
 
 	res = 0

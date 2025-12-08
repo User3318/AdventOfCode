@@ -1,12 +1,8 @@
 import datetime
-import importlib
 import os
 import subprocess
 import sys
-from inspect import isfunction
 from typing import Callable
-
-import dateutil
 
 
 def get_day_directory(day: int) -> str:
@@ -94,16 +90,16 @@ def check_result(result: str, day: int, part):
 		return False
 
 
-def solve_parts(day: int, *part_solvers: Callable[[str], str]) -> None:
+def solve_parts(day: int, *part_solvers: Callable[[str, bool], str]) -> None:
 	finished = True
 	for part_index, part_solver in enumerate(part_solvers):
 		example_input_str, input_str = get_example_input(day, part_index + 1), get_input(day, part_index + 1)
 		example_output_str = get_example_output(day, part_index + 1)
 
-		example_result_str = part_solver(example_input_str)
+		example_result_str = part_solver(example_input_str, True)
 		assert example_output_str == example_result_str, f"Part {part_index + 1}: expected {example_output_str}, got {example_result_str}"
 
-		output_result_str = part_solver(input_str)
+		output_result_str = part_solver(input_str, False)
 
 		finished &= check_result(output_result_str, day, part_index + 1)
 	if finished:
@@ -114,6 +110,7 @@ def init_empty_solution_template(solver_file: str, day: int) -> None:
 	print(f"Day {day} initialized")
 	template_text = open("data/day_template.py", "r").read()
 	open(solver_file, "w+").write(template_text.replace("day = 0", f"day = {day}"))
+
 
 def run_solution_for_day(solver_file: str, day: int) -> None:
 	print(f"Day {day} called")

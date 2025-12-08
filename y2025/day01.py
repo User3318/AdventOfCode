@@ -9,7 +9,7 @@ def get_rotation_value(line: str) -> int:
 		return +int(line[1:])
 	assert False
 
-def solve_part_1(input_str: str) -> str:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	value = 50
 	res = 0
 	for line in input_str.splitlines():
@@ -19,7 +19,7 @@ def solve_part_1(input_str: str) -> str:
 	return str(res)
 
 
-def solve_part_2(input_str: str) -> str:
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	value = 50
 	res = 0
 	for line in input_str.splitlines():
