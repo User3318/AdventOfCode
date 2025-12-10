@@ -118,7 +118,7 @@ def run_solution_for_day(solver_file: str, day: int) -> None:
 
 
 if __name__ == '__main__':
-	day = int(sys.argv[1]) if len(sys.argv) > 1 else datetime.datetime.today().day
+	day = int(sys.argv[1]) if len(sys.argv) > 1 else (datetime.datetime.today() - datetime.timedelta(hours=8)).day
 	file_to_run = f"day{day:02d}.py"
 
 	if not os.path.isfile(file_to_run):
