@@ -1,3 +1,6 @@
+import numpy as np
+from scipy.optimize import LinearConstraint, Bounds, milp
+
 from main import *
 
 day = 10
@@ -51,6 +54,19 @@ def fewest_button_presses_to_match_indicators(machine: Machine) -> int:
 	return -1
 
 
+def fewest_button_presses_to_match_joltage(machine: Machine) -> int:
+	A = np.array([[int(i in b) for b in machine.buttons] for i in range(len(machine.joltage))])
+	b = np.array(machine.joltage).ravel()
+	c = np.ones(A.shape[1])
+
+	constraints = LinearConstraint(A, b, b)  # Ax = b
+	bounds = Bounds(lb=0, ub=np.inf)
+	integrality = np.ones(len(machine.buttons))
+	result = milp(c, constraints=constraints, bounds=bounds, integrality=integrality)
+
+	return int(round(result.fun))
+
+
 def solve_part_1(input_str: str, is_example_input: bool) -> str:
 	machines = parse_input(input_str)
 	count = 0
@@ -63,8 +79,7 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 	machines = parse_input(input_str)
 	count = 0
 	for machine in machines:
-		print(machines.index(machine))
-		count += 1  #Not Implemented
+		count += fewest_button_presses_to_match_joltage(machine)
 	return str(count)
 
 
