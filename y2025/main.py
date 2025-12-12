@@ -67,26 +67,26 @@ def check_result(result: str, day: int, part):
 	output_str = get_output(day, part)
 
 	if is_text_in_error(result, day, part):
-		print(f"Part {part}: {result} was already marked incorrect.")
+		print(f"\tPart {part}: {result} incorrect.")
 		append_to_error_history(result, day, part)
 		return False
 
 	if output_str == result:
-		print(f"Part {part}: {result} was already marked correct.")
+		print(f"\tPart {part}: {result} correct.")
 		return True
 
-	print(f"Part {part}: {result}")
-	answer = input("Was answer correct? (y/n): ")
+	print(f"\tPart {part}: {result}")
+	answer = input("\tWas answer correct? (y/n): ")
 	while answer not in ["y", "n", "yes", "no"]:
-		answer = input("[Invalid character]\nWas answer correct? (y/n): ")
+		answer = input("\t[Invalid character]\n\tWas answer correct? (y/n): ")
 
 	if answer in ["y", "yes"]:
 		write_output(result, day, part)
-		print(f"Part {part}: {result} is now marked correct.")
+		print(f"\tPart {part}: {result} is now marked correct.")
 		return True
 	else:
 		append_to_error_history(result, day, part)
-		print(f"Part {part}: {result} is now marked incorrect.")
+		print(f"\tPart {part}: {result} is now marked incorrect.")
 		return False
 
 
@@ -103,7 +103,7 @@ def solve_parts(day: int, *part_solvers: Callable[[str, bool], str]) -> None:
 
 		finished &= check_result(output_result_str, day, part_index + 1)
 	if finished:
-		print(f"Day {day} solved")
+		print(f"\tDay {day} solved!")
 
 
 def init_empty_solution_template(solver_file: str, day: int) -> None:
@@ -112,12 +112,23 @@ def init_empty_solution_template(solver_file: str, day: int) -> None:
 	open(solver_file, "w+").write(template_text.replace("day = 0", f"day = {day}"))
 
 
-def run_solution_for_day(solver_file: str, day: int) -> None:
-	print(f"Day {day} called")
-	subprocess.call(['python3', solver_file])
+def run_solution_for_day(solver_file: str, day: int) -> int:
+	print(f"Day {day}:")
+	return subprocess.call(['python3', solver_file])
+
+def run_all_days() -> None:
+	solutions = [f for f in os.listdir() if f.startswith("day") and f.endswith(".py")]
+	all_solved = True
+	for solution in sorted(solutions):
+		all_solved ^= run_solution_for_day(solution, int(solution[3:5]))
+
+	if all_solved:
+		print("All days solved!")
 
 
 if __name__ == '__main__':
+	run_all_days()
+	exit(0)
 	day = int(sys.argv[1]) if len(sys.argv) > 1 else (datetime.datetime.today() - datetime.timedelta(hours=8)).day
 	file_to_run = f"day{day:02d}.py"
 
