@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def get_next_neighbors(topographic_map : list[list[int]], start_pos: tuple[int,int]) -> set[tuple[int,int]]:
     next_height_to_climb = topographic_map[start_pos[1]][start_pos[0]] + 1
     neighbors = set()
@@ -58,16 +63,22 @@ def sum_distinct_trails_to_peak(topographic_map : list[list[int]]) -> int:
     return result
 
 
-def parse_input(sample : bool = False) -> list[list[int]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[int]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [[int(c) for c in s ] for s in lines]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    reachable_peaks_sum = sum_reachable_peaks(parsed_input)
-    print("Sum of reachable peaks of each trailheads:", reachable_peaks_sum)
-    distinct_trail_sum = sum_distinct_trails_to_peak(parsed_input)
-    print("Sum of trails to peaks of each trailheads:", distinct_trail_sum)
+year, day = 2024, 10
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(sum_reachable_peaks(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(sum_distinct_trails_to_peak(parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

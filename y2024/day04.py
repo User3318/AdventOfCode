@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def count_xmas_in_directions(input_str: list[list[chr]], x:int, y:int) -> int:
     if input_str[y][x] != 'X':
         return 0
@@ -51,14 +56,21 @@ def count_cross_mas(input_str: list[list[chr]]) -> int:
     return cross_sum
 
 
-def parse_input(sample : bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         return [[c for c in s.replace("\n","")] for s in f.readlines()]
 
-if __name__ == "__main__":
-    input_string = parse_input(sample=False)
-    sum = count_xmas(input_string)
-    print("XMAS words found:", sum)
-    cross_sum = count_cross_mas(input_string)
-    print("X-MAS(cross):", cross_sum)
+
+year, day = 2024, 4
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(count_xmas(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(count_cross_mas(parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

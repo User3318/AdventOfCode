@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def is_list_safe(l: list[int], problem_ignore_count = 1) -> bool:
     assert len(l) > 2
     increasing = l[0] < l[1]
@@ -20,14 +25,22 @@ def is_list_safe(l: list[int], problem_ignore_count = 1) -> bool:
 def get_safe_lists(input_lists: list[list[int]]) -> list[list[int]]:
     return [l for l in input_lists if is_list_safe(l)]
 
-def parse_input(sample : bool = False) -> list[list[int]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[int]]:
+    with io.StringIO(input_str) as f:
         lines = f.readlines()
         return [[int(s) for s in line.split(" ")] for line in lines]
 
-if __name__ == "__main__":
-    input_list = parse_input()
 
-    safe_lists = get_safe_lists(input_list)
-    print(f"Amount of safe lists: {len(safe_lists)}")
+year, day = 2024, 2
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(len([l for l in parse_input(input_str, sample=is_example_input) if is_list_safe(l, problem_ignore_count=0)]))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(len(get_safe_lists(parse_input(input_str, sample=is_example_input))))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

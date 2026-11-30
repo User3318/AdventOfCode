@@ -1,4 +1,7 @@
+import io
 from copy import deepcopy
+
+from aoc import solve_parts
 
 
 class Robot:
@@ -85,9 +88,8 @@ def find_seconds_for_christmas_tree(robots: list[Robot], map_size: tuple[int,int
             robot.simulate_n_seconds(1, map_size)
         second += 1
 
-def parse_input(sample : bool = False) -> tuple[list[Robot], tuple[int, int]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[Robot], tuple[int, int]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         robots = []
         for l in lines:
@@ -98,13 +100,17 @@ def parse_input(sample : bool = False) -> tuple[list[Robot], tuple[int, int]]:
         return robots, map_size
 
 
-if __name__ == "__main__":
-    parsed_robots, input_map_size = parse_input(sample=False)
+year, day = 2024, 14
 
-    safety_factor_after_100_seconds = get_safety_factor_after_n_seconds(deepcopy(parsed_robots), input_map_size, 100)
-    seconds_for_christmas_tree = find_seconds_for_christmas_tree(parsed_robots, input_map_size, take_first_match=True)
 
-    print_map(parsed_robots, input_map_size)
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_safety_factor_after_n_seconds(*parse_input(input_str, sample=is_example_input), 100))
 
-    print("Map safety factor:", safety_factor_after_100_seconds)
-    print("Christmas Tree found after:", seconds_for_christmas_tree, "seconds")
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    if is_example_input: return "n/a"  # the example contains no christmas tree
+    return str(find_seconds_for_christmas_tree(*parse_input(input_str, sample=is_example_input), take_first_match=True))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

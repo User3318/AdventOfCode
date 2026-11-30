@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def eval_equation_with_concat(evaluation: list[int], operations: int, operations_encode_base = 2) -> int:
     res = evaluation[0]
     for i in range(1,len(evaluation)):
@@ -20,9 +25,8 @@ def get_sum_of_evaluated_results(evaluations: list[tuple[int,list[int]]], use_co
             sum_of_validated_equations += eval_result
     return sum_of_validated_equations
 
-def parse_input(sample : bool = False) -> list[tuple[int,list[int]]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[tuple[int,list[int]]]:
+    with io.StringIO(input_str) as f:
         l = []
         lines = f.readlines()
         for line in lines:
@@ -31,9 +35,16 @@ def parse_input(sample : bool = False) -> list[tuple[int,list[int]]]:
         return l
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    non_concat_res = get_sum_of_evaluated_results(parsed_input)
-    print("Result for +,*:",non_concat_res,"(SAMPLE:3749)")
-    concat_res = get_sum_of_evaluated_results(parsed_input, use_concat_operator=True)
-    print("Result for +,*,||:", concat_res, "(SAMPLE:11387)")
+year, day = 2024, 7
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_sum_of_evaluated_results(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_sum_of_evaluated_results(parse_input(input_str, sample=is_example_input), use_concat_operator=True))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

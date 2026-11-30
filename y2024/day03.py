@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def try_parse_number(input_str: str, i: int) -> str:
     number_chars = "0123456789"
     for c_index in range(i,len(input_str)):
@@ -39,12 +44,12 @@ def try_parse_toggle_calculation(input_str: str, i: int) -> (int,bool):
         return i + len(dont_calc_chars), False
     return 0, None
 
-def parse_mul_op_result(string_to_parse: str) -> int:
+def parse_mul_op_result(string_to_parse: str, use_toggles: bool = True) -> int:
     #Well formed = ("mul(" + number + "," + number + ")") | ("do()") | ("don't")
     product_sum = 0
     do_calculation = True
     for i in range(len(string_to_parse)):
-        steps, do_calc_parse_res = try_parse_toggle_calculation(string_to_parse, i)
+        steps, do_calc_parse_res = try_parse_toggle_calculation(string_to_parse, i) if use_toggles else (0, None)
         if do_calc_parse_res is not None:
             i += steps
             do_calculation = do_calc_parse_res
@@ -57,12 +62,21 @@ def parse_mul_op_result(string_to_parse: str) -> int:
     return product_sum
 
 
-def parse_input(sample : bool = False) -> str:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> str:
+    with io.StringIO(input_str) as f:
         return f.read()
 
-if __name__ == "__main__":
-    input_string = parse_input(sample=False)
-    res = parse_mul_op_result(input_string)
-    print(res)
+
+year, day = 2024, 3
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(parse_mul_op_result(parse_input(input_str, sample=is_example_input), use_toggles=False))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(parse_mul_op_result(parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

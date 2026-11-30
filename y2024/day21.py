@@ -1,4 +1,8 @@
+import io
 import itertools
+
+from aoc import solve_parts
+
 
 numeric_keypad = [['7', '8', '9'],
                   ['4', '5', '6'],
@@ -81,27 +85,34 @@ def calculate_code_complexities(codes: list[list[chr]]) -> int:
                 human_sequence = get_button_push_order(sr_permutation, directional_keypad)
                 if min_length is None or min_length > len(human_sequence):
                     min_length = len(human_sequence)
-                    print(human_sequence)
-                    print(min_length)
+                    #print(human_sequence)
+                    #print(min_length)
                     #print(second_robot_sequence)
                     #print(first_robot_sequence)
 
         #print("".join(b if b != 'A' else 'A\t' for b in button_sequence))
         code_number = int("".join(code).replace("A", ""))
-        print(min_length, code_number, code_number * min_length)
+        #print(min_length, code_number, code_number * min_length)
         result += code_number * min_length
     return result
 
 
-def parse_input(sample: bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [[s[0] for s in line] for line in lines]
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=True)
-    print(parsed_input)
 
-    total_code_complexity = calculate_code_complexities(parsed_input)
-    print(total_code_complexity, 126384)
+year, day = 2024, 21
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(calculate_code_complexities(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return NotImplemented
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

@@ -1,4 +1,8 @@
+import io
 import random
+
+from aoc import solve_parts
+
 
 def get_gate_string(gate: str, gate_dict: dict[str, tuple[str, str, str]]) -> str:
     if gate not in gate_dict:
@@ -112,9 +116,8 @@ def generate_addition_gates(input_bit_size: int, verify_with_random_number_count
     assert verify_addition_gate(addition_gates, input_bit_size, verify_with_random_number_count)
     return addition_gates
 
-def parse_input(sample : bool = False) -> tuple[dict[str, bool], dict[str, tuple[str,str,str]]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> tuple[dict[str, bool], dict[str, tuple[str,str,str]]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         input_lines = lines[:lines.index("")]
         gate_lines = lines[lines.index("")+1:]
@@ -128,13 +131,17 @@ def parse_input(sample : bool = False) -> tuple[dict[str, bool], dict[str, tuple
             gate_dict[output_gate] = (input_gate1, operation, input_gate2)
         return input_dict, gate_dict
 
-if __name__ == "__main__":
-    parsed_input_dict, parsed_gate_dict = parse_input(sample=False)
 
-    z_number = get_z_output_number(parsed_input_dict, parsed_gate_dict)
-    print(z_number, 2024)
-
-    get_gates_to_swap = find_wrong_gates(parsed_gate_dict)
-    print(",".join(sorted(get_gates_to_swap)))
+year, day = 2024, 24
 
 
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_z_output_number(*parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return NotImplemented
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

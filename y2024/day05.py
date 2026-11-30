@@ -1,4 +1,8 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
+
 
 def get_ruleset_dict(rules: list[tuple[int,int]]) -> defaultdict[int, set]:
     is_before_ruleset: defaultdict[int, set] = defaultdict(set)
@@ -31,9 +35,8 @@ def get_median_sum_of_fixed_updates(rules: list[tuple[int,int]], updates: list[l
             sum_res += fixed_update[len(fixed_update) // 2]
     return sum_res
 
-def parse_input(sample : bool = False) -> tuple[list[tuple[int,int]], list[list[int]]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[tuple[int,int]], list[list[int]]]:
+    with io.StringIO(input_str) as f:
         lines = f.readlines()
         rule_lines = [line.replace("\n", "") for line in lines if '|' in line]
         rules = [(int(line[:line.index('|')]),int(line[line.index('|')+1:])) for line in rule_lines]
@@ -41,9 +44,17 @@ def parse_input(sample : bool = False) -> tuple[list[tuple[int,int]], list[list[
         updates = [[int(i) for i in line.split(',')] for line in update_lines]
         return rules, updates
 
-if __name__ == "__main__":
-    parsed_rules, parsed_updates = parse_input(sample=False)
-    correct_middle_sum = get_median_sum_of_correct_updates(parsed_rules, parsed_updates)
-    print("Median-Sum of correct updates:", correct_middle_sum)
-    fixed_middle_sum = get_median_sum_of_fixed_updates(parsed_rules, parsed_updates)
-    print("Median-Sum of fixed updates:", fixed_middle_sum)
+
+year, day = 2024, 5
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_median_sum_of_correct_updates(*parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_median_sum_of_fixed_updates(*parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

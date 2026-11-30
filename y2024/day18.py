@@ -1,4 +1,7 @@
+import io
 import heapq
+
+from aoc import solve_parts
 
 
 def simulate_bytes_falling(memory_map: list[list[chr]], bytes_falling: list[tuple[int, int]]) -> None:
@@ -76,23 +79,31 @@ def get_first_blocking_byte_bruteforce(memory_map: list[list[chr]], bytes_fallin
             return bytes_falling[i-1]
     return None
 
-def parse_input(sample : bool = False) -> tuple[list[tuple[int, int]], list[list[chr]], int]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[tuple[int, int]], list[list[chr]], int]:
     exit_position = (6,6) if sample else (70,70)
     falling_byte_count = 12 if sample else 1024
 
-    with open(file_to_open) as f:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
 
         positions = [(int(l[:l.index(",")]), int(l[l.index(",")+1:])) for l in lines]
         byte_map = [['.' for _ in range(exit_position[0] + 1)] for _ in range(exit_position[1] + 1)]
         return positions, byte_map, falling_byte_count
 
-if __name__ == "__main__":
-    parsed_bytes, parsed_map, parsed_falling_byte_count = parse_input(sample=False)
 
-    min_steps = get_min_steps_to_reach_exit(parsed_map, parsed_bytes, parsed_falling_byte_count)
-    print(f"Minimal steps required to reach the exit after {parsed_falling_byte_count} fallen bytes:", min_steps)
+year, day = 2024, 18
 
-    first_end_blocking_byte = get_first_blocking_byte(parsed_map, parsed_bytes)
-    print(f"Coordinates of the first exit blocking byte:", first_end_blocking_byte)
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    parsed_bytes, parsed_map, parsed_falling_byte_count = parse_input(input_str, sample=is_example_input)
+    return str(get_min_steps_to_reach_exit(parsed_map, parsed_bytes, parsed_falling_byte_count))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    parsed_bytes, parsed_map, _ = parse_input(input_str, sample=is_example_input)
+    x, y = get_first_blocking_byte(parsed_map, parsed_bytes)
+    return f"{x},{y}"
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

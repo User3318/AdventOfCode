@@ -1,5 +1,8 @@
+import io
 from collections import defaultdict
 from math import log10
+
+from aoc import solve_parts
 
 
 def simulate_stone_step(stone: int) -> list[int]:
@@ -40,19 +43,23 @@ def get_simulated_stone_count_simple(stones: list[int], step_count: int) -> int:
     return len(stones)
 
 
-def parse_input(sample : bool = False) -> list[int]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[int]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         only_row = lines[0]
         return [int(s) for s in only_row.split(" ")]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
+year, day = 2024, 11
 
-    stone_count_25 = get_simulated_stone_count_simple(parsed_input, 25)
-    print("Stone count after 25 steps:", stone_count_25)
 
-    stone_count_75 = get_fast_simulated_stone_count(parsed_input, 75)
-    print("Stone count after 75 steps:", stone_count_75)
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_simulated_stone_count_simple(parse_input(input_str, sample=is_example_input), 25))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_fast_simulated_stone_count(parse_input(input_str, sample=is_example_input), 75))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

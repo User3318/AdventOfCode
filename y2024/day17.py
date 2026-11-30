@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 class ChronospatialComputer:
     def __init__(self, reg_a: int, reg_b: int, reg_c: int):
         self.pc = 0
@@ -62,7 +67,7 @@ def find_min_a_that_reproduces_input_op_code(op_codes: list[int]) -> int | None:
     def __find_min_a_that_reproduces_input_op_code_recursively(op_code: list[int], size_of_subarray, a_of_subarray) -> int | None:
         for a in range(2**3):
             computer = ChronospatialComputer(a_of_subarray * 8 + a, 0, 0)
-            computer.run_program(parsed_op_code)
+            computer.run_program(op_code)
             expected_output = ",".join(str(n) for n in op_code[len(op_code) - size_of_subarray:])
             if computer.out == expected_output:
                 a_of_new_subarray = a_of_subarray * 8 + a
@@ -74,9 +79,8 @@ def find_min_a_that_reproduces_input_op_code(op_codes: list[int]) -> int | None:
     return __find_min_a_that_reproduces_input_op_code_recursively(op_codes, 1, 0)
 
 
-def parse_input(sample : bool = False) -> tuple[list[int], list[int]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[int], list[int]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         register_lines = [l for l in lines if l.startswith("Register")]
         registers = [int(l[l.index(": ")+1:]) for l in register_lines]
@@ -84,16 +88,22 @@ def parse_input(sample : bool = False) -> tuple[list[int], list[int]]:
         op_codes = [int(op_code) for op_code in program_line[program_line.index(": ")+1:].split(",") ]
         return registers, op_codes
 
-if __name__ == "__main__":
-    parsed_register, parsed_op_code = parse_input(sample=False)
 
+year, day = 2024, 17
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    parsed_register, parsed_op_code = parse_input(input_str, sample=is_example_input)
     computer = ChronospatialComputer(*parsed_register)
     computer.run_program(parsed_op_code)
-    print(f"Computer Output for Register A={parsed_register[0]}: \"{computer.out}\"")
+    return computer.out
 
-    lowest_reg_a_value_that_reproduces_op_code = find_min_a_that_reproduces_input_op_code(parsed_op_code)
 
-    computer = ChronospatialComputer(lowest_reg_a_value_that_reproduces_op_code, parsed_register[1], parsed_register[2])
-    computer.run_program(parsed_op_code)
-    assert computer.out == ",".join([str(i) for i in parsed_op_code])
-    print("Lowest value for Register A to reproduce op-code:", lowest_reg_a_value_that_reproduces_op_code)
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    if is_example_input: return "n/a"  # part 2 has its own example program
+    parsed_register, parsed_op_code = parse_input(input_str, sample=is_example_input)
+    return str(find_min_a_that_reproduces_input_op_code(parsed_op_code))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

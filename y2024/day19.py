@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def is_design_possible(towels: list[str], design: str, design_pattern_dict: dict) -> int:
     if design in design_pattern_dict:
         return design_pattern_dict[design]
@@ -34,17 +39,24 @@ def count_possible_designs(towels: list[str], designs: list[str]) -> tuple[int,i
             possible_design_arrangement_count += get_design_arrangement_count(towels, design, {})
     return possible_design_count, possible_design_arrangement_count
 
-def parse_input(sample : bool = False) -> tuple[list[str], list[str]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[str], list[str]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         available_towels = [s.replace(" ","") for s in lines[0].split(",")]
         target_towel_designs = [s.replace(" ","") for s in lines[2:]]
         return available_towels, target_towel_designs
 
-if __name__ == "__main__":
-    parsed_available_towels, parsed_target_towel_designs = parse_input(sample=False)
 
-    possible_designs, possible_designs_arrangements = count_possible_designs(parsed_available_towels, parsed_target_towel_designs)
-    print("Amount of possible designs:", possible_designs)
-    print("Amount of possible design arrangements ", possible_designs_arrangements)
+year, day = 2024, 19
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(count_possible_designs(*parse_input(input_str, sample=is_example_input))[0])
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(count_possible_designs(*parse_input(input_str, sample=is_example_input))[1])
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

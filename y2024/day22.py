@@ -1,4 +1,7 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
 
 
 def next_secret_number(secret_number: int) -> int:
@@ -52,17 +55,22 @@ def find_maximum_selling_price(secret_numbers: list[int], step_count = 1) -> int
             combined_dict[t] += p
     return max(combined_dict.values())
 
-def parse_input(sample : bool = False) -> list[int]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[int]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [int(line) for line in lines]
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
 
-    secret_number_sum = sum_secret_numbers(parsed_input, 2000)
-    print("Sum of secret numbers after 2000 steps:", secret_number_sum)
+year, day = 2024, 22
 
-    maximum_selling_price = find_maximum_selling_price(parsed_input, 2000)
-    print("Maximum possible selling price:", maximum_selling_price)
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(sum_secret_numbers(parse_input(input_str, sample=is_example_input), 2000))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(find_maximum_selling_price(parse_input(input_str, sample=is_example_input), 2000))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

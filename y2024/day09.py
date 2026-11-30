@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def calculate_checksum(disk_map: list[int]):
     checksum = 0
     for i in range(len(disk_map)):
@@ -94,17 +99,22 @@ def calculate_checksum_of_compacted_disk_map(disk_map: list[int], segmented = Tr
         return calculate_checksum(compacted_disk_map)
 
 
-def parse_input(sample : bool = False) -> list[int]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[int]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [int(c) for s in lines  for c in s]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    #print(parsed_input)
-    segmented_checksum = calculate_checksum_of_compacted_disk_map(parsed_input)
-    print("Compacted disk checksum for segmented files:", segmented_checksum)
-    not_segmented_checksum = calculate_checksum_of_compacted_disk_map(parsed_input, segmented = False)
-    print("Compacted disk checksum for files:", not_segmented_checksum)
+year, day = 2024, 9
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(calculate_checksum_of_compacted_disk_map(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(calculate_checksum_of_compacted_disk_map(parse_input(input_str, sample=is_example_input), segmented=False))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

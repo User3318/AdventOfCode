@@ -1,4 +1,8 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
+
 
 def get_regions(plants: list[list[chr]]) -> list[set[tuple[int, int]]]:
     height, width = len(plants), len(plants[0])
@@ -65,16 +69,22 @@ def get_fence_price(plants: list[list[chr]], side_count_as_perimeter = False) ->
     return fence_price
 
 
-def parse_input(sample : bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [[c for c in s ] for s in lines]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    total_fence_price = get_fence_price(parsed_input)
-    print("Fence price:", total_fence_price)
-    total_fence_side_price = get_fence_price(parsed_input, True)
-    print("Fence price with discount:", total_fence_side_price)
+year, day = 2024, 12
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_fence_price(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_fence_price(parse_input(input_str, sample=is_example_input), True))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

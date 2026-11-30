@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 def get_key_lock_tuples(key_or_locks: list[list[list[str]]]):
     is_key = lambda l: all(c=='.' for c in l[0]) and all(c=='#' for c in l[-1])
     is_lock = lambda l: all(c == '#' for c in l[0]) and all(c == '.' for c in l[-1])
@@ -23,9 +28,8 @@ def get_unique_key_lock_pairs(key_or_locks: list[list[list[str]]]) -> int:
     return len(unique_pairs)
 
 
-def parse_input(sample : bool = False) -> list[list[list[str]]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[list[str]]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         out = [[]]
         for line in lines:
@@ -35,9 +39,13 @@ def parse_input(sample : bool = False) -> list[list[list[str]]]:
                 out[-1].append([c for c in line])
         return out
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    print(parsed_input)
 
-    unique_key_lock_pairs = get_unique_key_lock_pairs(parsed_input)
-    print(unique_key_lock_pairs, 3)
+year, day = 2024, 25
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_unique_key_lock_pairs(parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1)

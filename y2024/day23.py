@@ -1,4 +1,8 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
+
 
 def get_connection_dict(connections: list[tuple[str,str]]) -> defaultdict[str,set[str]]:
     connection_dict = defaultdict(set)
@@ -36,19 +40,22 @@ def find_largest_computer_group(connections: list[tuple[str,str]]) -> tuple[str]
         connection_groups = new_connection_group
     return next(g for g in prev_connection_groups)
 
-def parse_input(sample : bool = False) -> list[tuple[str,str]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[tuple[str,str]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [(line[0:2], line[3:5]) for line in lines]
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
 
-    interconnected_group_count = count_chief_historian_computer_groups(parsed_input)
-    print("Number of computer groups with \'t\' computer:", interconnected_group_count)
-
-    largest_computer_group = find_largest_computer_group(parsed_input)
-    print("Largest group of computers:", ",".join(largest_computer_group))
+year, day = 2024, 23
 
 
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(count_chief_historian_computer_groups(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return ",".join(find_largest_computer_group(parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

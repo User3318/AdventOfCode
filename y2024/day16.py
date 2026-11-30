@@ -1,4 +1,7 @@
+import io
 import heapq
+
+from aoc import solve_parts
 
 
 class Position:
@@ -97,14 +100,22 @@ def get_score_of_best_path(maze: list[list[chr]]) -> tuple[int, int]:
     path_positions = get_path_positions(set(found_end_positions))
     return found_end_positions[0].score, len(path_positions)
 
-def parse_input(sample : bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [[c for c in line] for line in lines]
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    best_path_score, path_position_count = get_score_of_best_path(parsed_input)
-    print("Score of best path:", best_path_score)
-    print("Best seating tiles count:", path_position_count)
+
+year, day = 2024, 16
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_score_of_best_path(parse_input(input_str, sample=is_example_input))[0])
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_score_of_best_path(parse_input(input_str, sample=is_example_input))[1])
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

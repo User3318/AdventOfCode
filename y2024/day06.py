@@ -1,5 +1,8 @@
+import io
 from collections import defaultdict
 from copy import deepcopy
+
+from aoc import solve_parts
 
 
 def print_map(map: list[list[chr]]):
@@ -77,18 +80,22 @@ def count_guard_path(map_array: list[list[chr]], current_pos: tuple[int, int] = 
     simulate_path(map_array, current_pos)
     return sum(sum(1 if c == 'X' else 0 for c in row) for row in map_array)
 
-def parse_input(sample : bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         lines = f.readlines()
         return [[*line.replace("\n","")] for line in lines]
 
-if __name__ == "__main__":
-    parsed_map_array = parse_input(sample=False)
-    print(parsed_map_array)
-    guard_path_length = count_guard_path(deepcopy(parsed_map_array))
-    print(guard_path_length)
-    #quick and dirty bruteforce xD
-    endless_loop_obstacles = find_endless_loop_obstacles(parsed_map_array)
-    print(len(endless_loop_obstacles))
-    print(endless_loop_obstacles)
+
+year, day = 2024, 6
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(count_guard_path(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(len(find_endless_loop_obstacles(parse_input(input_str, sample=is_example_input))))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

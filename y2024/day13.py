@@ -1,3 +1,8 @@
+import io
+
+from aoc import solve_parts
+
+
 class ClawMachine:
     def __init__(self, button_a: tuple[int, int], button_b: tuple[int, int], target: tuple[int, int]):
         self.button_a = button_a
@@ -29,9 +34,8 @@ def minimum_tokens_required(claw_machines: list[ClawMachine]) -> int:
             token_sum += token_cost
     return token_sum
 
-def parse_input(sample : bool = False) -> list[ClawMachine]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[ClawMachine]:
+    with io.StringIO(input_str) as f:
         lines = [l for l in f.readlines() if l != "\n"]
         out = []
         for i in range(len(lines)//3):
@@ -46,13 +50,19 @@ def parse_input(sample : bool = False) -> list[ClawMachine]:
         return out
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
+year, day = 2024, 13
 
-    minimum_tokens = minimum_tokens_required(parsed_input)
-    print("Claw-Machine Tokens required:", minimum_tokens)
 
-    for claw_machine in parsed_input:
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(minimum_tokens_required(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    claw_machines = parse_input(input_str, sample=is_example_input)
+    for claw_machine in claw_machines:
         claw_machine.target = (claw_machine.target[0] + 10000000000000, claw_machine.target[1] + 10000000000000)
-    fixed_unit_conversion_minimum_tokens = minimum_tokens_required(parsed_input)
-    print("Claw-Machine Tokens required(fixed units):", fixed_unit_conversion_minimum_tokens)
+    return str(minimum_tokens_required(claw_machines))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

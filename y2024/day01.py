@@ -1,4 +1,7 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
 
 
 def get_total_distance(left: list, right: list) -> int:
@@ -18,11 +21,10 @@ def get_similarity_score(left: list, right: list) -> int:
     similarity = sum(n*right_count_dict[n] for n in left if n in right_count_dict)
     return similarity
 
-def parse_input(sample : bool = False) -> tuple[list[int], list[int]]:
+def parse_input(input_str: str, sample: bool = False) -> tuple[list[int], list[int]]:
     left_list = []
     right_list = []
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+    with io.StringIO(input_str) as f:
         lines = f.readlines()
         for line in lines:
             l_split = line.split("   ")
@@ -30,10 +32,17 @@ def parse_input(sample : bool = False) -> tuple[list[int], list[int]]:
             right_list.append(int(l_split[1]))
     return left_list, right_list
 
-if __name__ == "__main__":
-    left_list, right_list = parse_input()
 
-    total_distance = get_total_distance(left_list, right_list)
-    print("Total Distance:",total_distance)
-    similarity_score = get_similarity_score(left_list, right_list)
-    print("Similarity Score:", similarity_score)
+year, day = 2024, 1
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_total_distance(*parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_similarity_score(*parse_input(input_str, sample=is_example_input)))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

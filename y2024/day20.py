@@ -1,4 +1,8 @@
+import io
 from copy import deepcopy
+
+from aoc import solve_parts
+
 
 WALL = -1
 FLOOR = None
@@ -89,18 +93,23 @@ def get_number_of_cheat_paths(maze : list[list[int]], max_cheat_distance: int, m
     cheat_paths = get_cheat_paths(maze, max_cheat_distance)
     return sum(time_saved >= min_time_save for time_saved in cheat_paths.values())
 
-def parse_input(sample : bool = False) -> list[list[int]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[int]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         get_int = lambda c: {'#':WALL, '.':FLOOR, 'S':START, 'E':END}[c]
         return [[get_int(s[0]) for s in line] for line in lines]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    simple_cheat_amount = get_number_of_cheat_paths(deepcopy(parsed_input), 2, 100)
-    advanced_cheat_amount = get_number_of_cheat_paths(parsed_input, 20, 100)
+year, day = 2024, 20
 
-    print("Simple cheat path count:", simple_cheat_amount)
-    print("Advanced cheat path count:", advanced_cheat_amount)
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(get_number_of_cheat_paths(parse_input(input_str, sample=is_example_input), 2, 100))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(get_number_of_cheat_paths(parse_input(input_str, sample=is_example_input), 20, 100))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)

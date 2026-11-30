@@ -1,4 +1,7 @@
+import io
 from collections import defaultdict
+
+from aoc import solve_parts
 
 
 def get_antenna_dict(input_arr: list[list[chr]]) -> dict:
@@ -63,16 +66,22 @@ def count_unique_anti_nodes(input_arr: list[list[chr]], with_resonance_harmonics
     return len(valid_anti_nodes)
 
 
-def parse_input(sample : bool = False) -> list[list[chr]]:
-    file_to_open = "input.txt" if not sample else "sample_input.txt"
-    with open(file_to_open) as f:
+def parse_input(input_str: str, sample: bool = False) -> list[list[chr]]:
+    with io.StringIO(input_str) as f:
         lines = [l.replace("\n", "") for l in f.readlines()]
         return [[c for c in s] for s in lines]
 
 
-if __name__ == "__main__":
-    parsed_input = parse_input(sample=False)
-    anti_node_count = count_unique_anti_nodes(parsed_input)
-    print("Amount of anti-nodes in map:", anti_node_count)
-    anti_node_count_with_harmonics = count_unique_anti_nodes(parsed_input, with_resonance_harmonics=True)
-    print("Amount of harmonic anti-nodes in map:", anti_node_count_with_harmonics)
+year, day = 2024, 8
+
+
+def solve_part_1(input_str: str, is_example_input: bool) -> str:
+    return str(count_unique_anti_nodes(parse_input(input_str, sample=is_example_input)))
+
+
+def solve_part_2(input_str: str, is_example_input: bool) -> str:
+    return str(count_unique_anti_nodes(parse_input(input_str, sample=is_example_input), with_resonance_harmonics=True))
+
+
+if __name__ == '__main__':
+    solve_parts(year, day, solve_part_1, solve_part_2)
