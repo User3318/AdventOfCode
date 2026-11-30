@@ -1,9 +1,9 @@
 import numpy as np
 from scipy.optimize import LinearConstraint, Bounds, milp
 
-from main import *
+from aoc import solve_parts
 
-day = 10
+year, day = 2025, 10
 
 
 class Machine:
@@ -84,4 +84,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

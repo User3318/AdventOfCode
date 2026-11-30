@@ -1,6 +1,6 @@
-from main import *
+from aoc import solve_parts
 
-day = 3
+year, day = 2025, 3
 
 def get_max_joltage_part_1(line: str) -> int:
 	first, second = '0', '0'
@@ -37,4 +37,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

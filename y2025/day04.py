@@ -1,6 +1,6 @@
-from main import *
+from aoc import solve_parts
 
-day = 4
+year, day = 2025, 4
 
 paper = '@'
 empty = '.'
@@ -57,4 +57,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

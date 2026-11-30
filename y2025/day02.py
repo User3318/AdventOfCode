@@ -1,6 +1,6 @@
-from main import *
+from aoc import solve_parts
 
-day = 2
+year, day = 2025, 2
 
 def is_invalid_id_part_1(s: str) -> bool:
 	return s[:len(s) // 2] == s[len(s) // 2:]
@@ -33,4 +33,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

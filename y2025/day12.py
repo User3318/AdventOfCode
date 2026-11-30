@@ -1,6 +1,6 @@
-from main import *
+from aoc import solve_parts
 
-day = 12
+year, day = 2025, 12
 
 def parse_input(input_str: str) -> tuple[dict[int, list[list[bool]]], list[tuple[tuple[int,int], list[int]]]]:
 	boxes, areas = {}, []
@@ -35,4 +35,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

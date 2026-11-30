@@ -1,0 +1,12 @@
+.idea/
+.zed/
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# AoC content: not redistributable, downloaded via session token
+data/**/input.txt
+data/**/example_*
+# private
+data/**/error_history_*

@@ -1,7 +1,7 @@
-from main import *
-from util import Vec2
+from aoc import solve_parts
+from util.vec2 import Vec2
 
-day = 9
+year, day = 2025, 9
 
 
 def parse_red_tiles(input_str: str) -> list[Vec2]:
@@ -57,4 +57,4 @@ def solve_part_2(input_str: str, is_example_input: bool) -> str:
 
 
 if __name__ == '__main__':
-	solve_parts(day, solve_part_1, solve_part_2)
+	solve_parts(year, day, solve_part_1, solve_part_2)

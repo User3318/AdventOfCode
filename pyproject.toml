@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "advent-of-code"
+version = "0.1.0"
+description = "My Advent of Code solutions"
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+aoc = "aoc.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["aoc*", "util*", "y20*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-rfEs"  # summary of failed, errors and skipped tests with reason
+pythonpath = ["."]

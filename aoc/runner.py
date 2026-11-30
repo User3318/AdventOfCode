@@ -1,0 +1,77 @@
+import sys
+from typing import Callable
+
+from aoc import data
+
+PartSolver = Callable[[str, bool], str]
+
+
+def _ask_yes_no(question: str) -> bool:
+	answer = input(question).strip().lower()
+	while answer not in ("y", "n", "yes", "no"):
+		answer = input(f"\t[Invalid input]\n{question}").strip().lower()
+	return answer in ("y", "yes")
+
+
+def check_result(year: int, day: int, part: int, result: str) -> bool:
+	"""Compare against the accepted answer; if unknown, ask whether it was correct
+	and remember the decision (output_N.txt / error_history_N.txt)."""
+	expected = data.get_output(year, day, part)
+	if expected:
+		if result == expected:
+			print(f"\tPart {part}: {result} correct.")
+			return True
+		print(f"\tPart {part}: {result} incorrect (expected {expected}).")
+		return False
+
+	if result in data.get_error_history(year, day, part):
+		print(f"\tPart {part}: {result} incorrect (already submitted).")
+		return False
+
+	print(f"\tPart {part}: {result}")
+	if not sys.stdin.isatty():
+		return False
+	if _ask_yes_no("\tWas answer correct? (y/n): "):
+		data.write_output(year, day, part, result)
+		print(f"\tPart {part}: {result} is now marked correct.")
+		return True
+	data.append_to_error_history(year, day, part, result)
+	print(f"\tPart {part}: {result} is now marked incorrect.")
+	return False
+
+
+def solve_parts(year: int, day: int, *part_solvers: PartSolver) -> bool:
+	"""Run each part on the example first; only if it matches, run on the real input."""
+	solved = True
+	for part, solver in enumerate(part_solvers, start=1):
+		example_input = data.get_example_input(year, day, part)
+		example_expected = data.get_example_output(year, day, part)
+		if not example_input:
+			print(f"\tPart {part}: no example input, skipping example check.")
+		else:
+			example_result = solver(example_input, True)
+			if example_result is NotImplemented:
+				print(f"\tPart {part}: not implemented.")
+				solved = False
+				continue
+			if example_expected and str(example_result) != example_expected:
+				print(f"\tPart {part}: example failed, expected {example_expected}, got {example_result}")
+				solved = False
+				continue
+			if not example_expected:
+				print(f"\tPart {part}: example result {example_result} (no expected example output)")
+
+		input_str = data.get_input(year, day)
+		if not input_str:
+			print(f"\tPart {part}: no input.")
+			solved = False
+			continue
+		result = solver(input_str, False)
+		if result is NotImplemented:
+			print(f"\tPart {part}: not implemented.")
+			solved = False
+			continue
+		solved &= check_result(year, day, part, str(result))
+	if solved:
+		print(f"\tDay {day} solved!")
+	return solved
