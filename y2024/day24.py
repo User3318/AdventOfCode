@@ -1,5 +1,12 @@
 import random
 
+def get_gate_string(gate: str, gate_dict: dict[str, tuple[str, str, str]]) -> str:
+    if gate not in gate_dict:
+        return "[" + gate + "]"
+    i1, op, i2 = gate_dict[gate]
+    g1, g2 = sorted([get_gate_string(i1, gate_dict), get_gate_string(i2, gate_dict)])
+    return "(" + g1 + op + g2 + ")"
+
 def get_gate_output(i1: bool, operation: str, i2: bool) -> bool:
     if operation == "&":
         return i1 & i2
@@ -40,20 +47,40 @@ def verify_addition_gate(gate_dict: dict[str, tuple[str,str,str]], input_bit_siz
     return True
 
 def find_wrong_gates(gate_dict_to_check: dict[str, tuple[str,str,str]]) -> list[str]:
-    def get_gate_string(gate: str, gate_dict: dict[str, tuple[str,str,str]]) -> str:
-        if gate not in gate_dict:
-            return "["+gate+"]"
-        i1, op, i2 = gate_dict[gate]
-        g1, g2 = sorted([get_gate_string(i1, gate_dict), get_gate_string(i2, gate_dict)])
-        return "("+g1+op+g2+")"
-
     outputs = sorted([i for i in gate_dict_to_check if i[0] == 'z'])
+    inputs = sorted([i for i in gate_dict_to_check if i[0] == 'x' or i[0] == 'y'])
     input_bit_size = len(outputs) - 1
 
-    correct_gates = generate_addition_gates(input_bit_size)
-    wrong_gates = set()
-    #TODO compare and find wrong gates
-    return []
+    correct_gate_dict = generate_addition_gates(input_bit_size)
+    wrong_gates = []
+
+    same_gates = lambda correct_g, check_g: get_gate_string(correct_g, correct_gate_dict) == get_gate_string(check_g, gate_dict_to_check)
+    for o in outputs:
+        correct_gate = o
+        check_gate = o
+        while not same_gates(correct_gate, check_gate):
+            correct_op1, correct_op, correct_op2 = correct_gate_dict[correct_gate]
+            check_op1, check_op, check_op2 = gate_dict_to_check[check_gate]
+            if check_op != correct_op:
+                print("Wrong Operation", check_op, "instead of", correct_op)
+                gate_dict_to_check[check_gate] = (check_op1, correct_op, check_op2)
+            elif not same_gates(correct_op1, check_op1):
+                print("Wrong gate input1", check_op1, "instead of", correct_op1)
+                for gate in gate_dict_to_check:
+                    if same_gates(correct_op1, gate):
+                        gate_dict_to_check[check_gate] = (gate, correct_op, check_op2)
+            elif not same_gates(correct_op2, check_op2):
+                print("Wrong gate input2", check_op2, "instead of", correct_op2)
+                for gate in gate_dict_to_check:
+                    if same_gates(correct_op2, gate):
+                        gate_dict_to_check[check_gate] = (check_op1, correct_op, gate)
+            else:
+                print(get_gate_string(correct_gate, correct_gate_dict))
+                print(get_gate_string(check_gate, gate_dict_to_check))
+            input()
+
+
+    return sorted(wrong_gates)
 
 def generate_addition_gates(input_bit_size: int, verify_with_random_number_count: int = 100) -> dict[str, tuple[str,str,str]]:
     two_digit_number = lambda n: f"{n:0>{2}}"
