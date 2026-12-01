@@ -1,3 +1,7 @@
+import base64
+import os
+import shutil
+import subprocess
 import sys
 from typing import Callable
 
@@ -11,6 +15,36 @@ def _ask_yes_no(question: str) -> bool:
 	while answer not in ("y", "n", "yes", "no"):
 		answer = input(f"\t[Invalid input]\n{question}").strip().lower()
 	return answer in ("y", "yes")
+
+
+def _clipboard_commands() -> list[list[str]]:
+	commands = []
+	if os.environ.get("WAYLAND_DISPLAY"):
+		commands.append(["wl-copy"])
+	commands += [
+		["xclip", "-selection", "clipboard"],
+		["xsel", "--clipboard", "--input"],
+		["pbcopy"],
+		["clip.exe"],
+	]
+	return [cmd for cmd in commands if shutil.which(cmd[0])]
+
+
+def copy_to_clipboard(result: str) -> None:
+	"""Copy via a system clipboard tool if available, else via the OSC 52 terminal escape."""
+	for cmd in _clipboard_commands():
+		try:
+			subprocess.run(cmd, input=result, text=True, check=True, timeout=5)
+			print("\tCopied to clipboard.")
+			return
+		except (OSError, subprocess.SubprocessError):
+			continue
+
+	encoded = base64.b64encode(result.encode()).decode("ascii")
+	sys.stdout.write(f"\033]52;c;{encoded}\a")
+	sys.stdout.flush()
+	print("\tSent to terminal clipboard (OSC 52).")
+
 
 
 def check_result(year: int, day: int, part: int, result: str) -> bool:
@@ -31,6 +65,8 @@ def check_result(year: int, day: int, part: int, result: str) -> bool:
 	print(f"\tPart {part}: {result}")
 	if not sys.stdin.isatty():
 		return False
+	if _ask_yes_no("\tUnchecked answer, copy to clipboard? (y/n): "):
+		copy_to_clipboard(result)
 	if _ask_yes_no("\tWas answer correct? (y/n): "):
 		data.write_output(year, day, part, result)
 		print(f"\tPart {part}: {result} is now marked correct.")
