@@ -76,26 +76,38 @@ def check_result(year: int, day: int, part: int, result: str) -> bool:
 	return False
 
 
+def check_examples(year: int, day: int, part: int, solver: PartSolver) -> bool:
+	"""Run the solver on every example of the part; False on the first mismatch,
+	NotImplemented if the solver is not implemented."""
+	examples = data.get_examples(year, day, part)
+	if not examples:
+		print(f"\tPart {part}: no example input, skipping example check.")
+		return True
+	for example in examples:
+		label = f"example {example.number}" + (" (override)" if example.is_override else "")
+		result = solver(example.input, True)
+		if result is NotImplemented:
+			return NotImplemented
+		if example.expected and str(result) != example.expected:
+			print(f"\tPart {part}: {label} failed, expected {example.expected}, got {result}")
+			return False
+		if not example.expected:
+			print(f"\tPart {part}: {label} result {result} (no expected example output)")
+	return True
+
+
 def solve_parts(year: int, day: int, *part_solvers: PartSolver) -> bool:
 	"""Run each part on the example first; only if it matches, run on the real input."""
 	solved = True
 	for part, solver in enumerate(part_solvers, start=1):
-		example_input = data.get_example_input(year, day, part)
-		example_expected = data.get_example_output(year, day, part)
-		if not example_input:
-			print(f"\tPart {part}: no example input, skipping example check.")
-		else:
-			example_result = solver(example_input, True)
-			if example_result is NotImplemented:
-				print(f"\tPart {part}: not implemented.")
-				solved = False
-				continue
-			if example_expected and str(example_result) != example_expected:
-				print(f"\tPart {part}: example failed, expected {example_expected}, got {example_result}")
-				solved = False
-				continue
-			if not example_expected:
-				print(f"\tPart {part}: example result {example_result} (no expected example output)")
+		examples_ok = check_examples(year, day, part, solver)
+		if examples_ok is NotImplemented:
+			print(f"\tPart {part}: not implemented.")
+			solved = False
+			continue
+		if not examples_ok:
+			solved = False
+			continue
 
 		input_str = data.get_input(year, day)
 		if not input_str:

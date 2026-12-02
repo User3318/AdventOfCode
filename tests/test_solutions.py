@@ -26,11 +26,12 @@ def _solve(year: int, day: int, part: int, input_str: str, is_example: bool) -> 
 
 @pytest.mark.parametrize("year,day,part", CASES, ids=IDS)
 def test_example(year: int, day: int, part: int) -> None:
-	example_input = data.get_example_input(year, day, part)
-	expected = data.get_example_output(year, day, part)
-	if not example_input or not expected:
+	examples = [e for e in data.get_examples(year, day, part) if e.expected]
+	if not examples:
 		_skip(year, day, part, "no example data")
-	assert _solve(year, day, part, example_input, True) == expected
+	for example in examples:
+		result = _solve(year, day, part, example.input, True)
+		assert result == example.expected, f"example {example.number}"
 
 
 @pytest.mark.parametrize("year,day,part", CASES, ids=IDS)

@@ -4,6 +4,8 @@ The session token is read from $AOC_SESSION or ~/.config/aoc/session and is
 never stored in the repository. Only input.txt and the extracted example files
 are written; the puzzle page itself is kept in memory and never saved. Existing
 non-empty files are never overwritten, so hand-corrected examples stay as they are.
+Examples the heuristic gets wrong belong in the committed override/ directory
+(see aoc/data.py).
 """
 import html
 import os
@@ -13,7 +15,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from aoc.data import data_file, write_text
+from aoc.data import data_file, example_names, has_override, write_text
 
 TOKEN_FILE = Path.home() / ".config" / "aoc" / "session"
 USER_AGENT = os.environ.get("AOC_USER_AGENT", "personal-aoc-runner (python urllib)")
@@ -81,35 +83,107 @@ def _strip_tags(text: str) -> str:
 	return html.unescape(re.sub(r"<[^>]+>", "", text))
 
 
-def extract_example(article: str) -> tuple[str | None, str | None]:
-	"""Heuristic: the example input is the first <pre><code> block, the expected
-	example answer is the last highlighted <code><em>…</em></code> of the part."""
-	code_blocks = re.findall(r"<pre><code>(.*?)</code></pre>", article, re.S)
-	answers = re.findall(r"<code><em>(.*?)</em></code>|<em><code>(.*?)</code></em>", article, re.S)
-	example_input = _strip_tags(code_blocks[0]) if code_blocks else None
-	example_output = _strip_tags(next(a for a in answers[-1] if a)) if answers else None
-	return example_input, example_output
+_ANSWER = re.compile(r"<code><em>(.*?)</em></code>|<em><code>(.*?)</code></em>", re.S)
+_PRE = re.compile(r"<pre><code>(.*?)</code></pre>", re.S)
+_INLINE_CODE = re.compile(r"<code>(.*?)</code>", re.S)
+
+
+def _answer_text(match: re.Match) -> str:
+	return _strip_tags(match.group(1) if match.group(1) is not None else match.group(2))
+
+
+def _is_truncated(text: str) -> bool:
+	"""Single line cut off with an ellipsis, e.g. "abcabcabc..." (grids may end in dots)."""
+	text = text.strip()
+	return "\n" not in text and (text.endswith("…") or re.search(r"[^.]\.\.\.$", text) is not None)
+
+
+def _looks_like_illustration(text: str) -> bool:
+	"""A <pre> block that is cut off or annotates something with marker lines like "   ^ here"."""
+	return _is_truncated(text) or any(re.fullmatch(r"\s*\^+\s+\w.*", line) for line in text.splitlines())
+
+
+def _classic_example(article: str) -> tuple[str, str] | None:
+	"""The first <pre><code> block, answered by the last highlighted answer of the part."""
+	blocks = _PRE.findall(article)
+	answers = list(_ANSWER.finditer(article))
+	if not blocks or not answers:
+		return None
+	return _strip_tags(blocks[0]), _answer_text(answers[-1])
+
+
+def _inline_examples(article: str) -> list[tuple[str, str]]:
+	"""Examples given inline: every highlighted answer is paired with the first
+	non-trivial inline <code> since the previous answer. Segments containing a
+	<pre> block are skipped, there the inline code is usually not the input."""
+	examples = []
+	segment_start = 0
+	for answer in _ANSWER.finditer(article):
+		segment = article[segment_start:answer.start()]
+		segment_start = answer.end()
+		if "<pre>" in segment:
+			continue
+		for code in _INLINE_CODE.findall(segment):
+			if "<em>" in code:
+				continue
+			text = _strip_tags(code)
+			if len(text.strip()) >= 3 and not re.fullmatch(r"[\d\s,.+-]+", text) and not _is_truncated(text):
+				examples.append((text, _answer_text(answer)))
+				break
+	return examples
+
+
+def extract_examples(article: str, allow_inline: bool = True) -> tuple[list[tuple[str, str]], bool]:
+	"""Returns the (input, answer) pairs of a part and whether they are given inline.
+
+	Classic puzzles show one example input as the first <pre><code> block and
+	end with its answer. Some puzzles instead give several short inputs inline,
+	each followed by its answer; this is assumed when there is no usable <pre>
+	block (none, or only an illustration) and at least two inline pairs exist.
+	Part 2 of a classic puzzle often has no <pre> block and walks through the
+	part 1 example step by step, so callers pass allow_inline=False there."""
+	classic = _classic_example(article)
+	inline = _inline_examples(article) if allow_inline else []
+	if len(inline) >= 2 and (classic is None or _looks_like_illustration(classic[0])):
+		return inline, True
+	if classic is not None and _looks_like_illustration(classic[0]):
+		return [], False
+	return ([classic] if classic else []), False
+
+
+def _missing_examples(year: int, day: int, part: int) -> bool:
+	if has_override(year, day, part):
+		return False
+	return any(_is_empty(year, day, name) for name in example_names(part, 1))
 
 
 def ensure_examples(year: int, day: int) -> None:
-	missing = [part for part in (1, 2)
-			   if _is_empty(year, day, f"example_input_{part}.txt") or _is_empty(year, day, f"example_output_{part}.txt")]
+	missing = [part for part in (1, 2) if _missing_examples(year, day, part)]
 	if not missing:
 		return
 	page = _get_puzzle_page(year, day)
 	if page is None:
 		return
-	example_input_1 = None
+	classic_input_1 = None
+	part_1_inline = False
 	# part 2 only appears on the page once part 1 is solved
 	for part, article in enumerate(_articles(page)[:2], start=1):
-		example_input, example_output = extract_example(article)
+		# a day sticks to one style: inline examples in part 2 only after inline examples in part 1
+		examples, inline = extract_examples(article, allow_inline=part == 1 or part_1_inline)
 		if part == 1:
-			example_input_1 = example_input
-		elif example_input is None:
-			example_input = example_input_1  # part 2 usually reuses the example of part 1
+			part_1_inline = inline
+			if not inline and examples:
+				classic_input_1 = examples[0][0]
+		elif not inline and classic_input_1 is not None:
+			# part 2 usually reuses the example of part 1, only stating a new answer
+			answers = list(_ANSWER.finditer(article))
+			if not _PRE.search(article) and answers:
+				examples = [(classic_input_1, _answer_text(answers[-1]))]
 		if part not in missing:
 			continue
-		if example_input and _is_empty(year, day, f"example_input_{part}.txt"):
-			write_text(year, day, f"example_input_{part}.txt", example_input)
-		if example_output and _is_empty(year, day, f"example_output_{part}.txt"):
-			write_text(year, day, f"example_output_{part}.txt", example_output)
+		for n, (example_input, example_output) in enumerate(examples, start=1):
+			input_name, output_name = example_names(part, n)
+			if _is_empty(year, day, input_name):
+				write_text(year, day, input_name, example_input)
+			if _is_empty(year, day, output_name):
+				write_text(year, day, output_name, example_output)

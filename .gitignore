@@ -8,5 +8,7 @@ __pycache__/
 # AoC content: not redistributable, downloaded via session token
 data/**/input.txt
 data/**/example_*
+# hand-written examples for puzzles the extraction gets wrong
+!data/**/override/example_*
 # private
 data/**/error_history_*
