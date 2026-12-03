@@ -32,20 +32,20 @@ def baseline_example(article: str, part_1_input: str | None) -> tuple[str, str] 
 	return (example_input, example_output) if example_input and example_output else None
 
 
-def first_extracted(article: str, part: int, part_1_input: str | None,
-					part_1_inline: bool) -> tuple[tuple[str, str] | None, str]:
+def extracted(article: str, part: int, part_1_input: str | None,
+			  part_1_inline: bool) -> tuple[list[tuple[str, str]], str]:
 	"""Mirrors fetch.ensure_examples."""
-	examples, inline = fetch.extract_examples(article, allow_inline=part == 1 or part_1_inline)
-	if not examples and part == 2 and not inline and part_1_input:
+	examples, style = fetch.extract_examples(article, allow_inline=part == 1 or part_1_inline)
+	if not examples and part == 2 and style == "classic" and part_1_input:
 		answers = list(fetch._ANSWER.finditer(article))
 		if answers and not fetch._PRE.search(article):
 			examples = [(part_1_input, fetch._answer_text(answers[-1]))]
-	mode = "inline" if inline else "classic"
-	return (examples[0] if examples else None), f"{mode}, {len(examples)} example(s)"
+	return examples, f"{style}, {len(examples)} example(s)"
 
 
-def matches(got: tuple[str, str] | None, expected: tuple[str, str]) -> bool:
-	return got is not None and got[0].strip() == expected[0].strip() and got[1] == expected[1]
+def matches(got: list[tuple[str, str]], expected: tuple[str, str]) -> bool:
+	"""The local example may be any of the extracted ones."""
+	return any(g[0].strip() == expected[0].strip() and g[1] == expected[1] for g in got)
 
 
 def short(example: tuple[str, str] | None) -> tuple[str, str] | None:
@@ -70,19 +70,19 @@ def main(years: list[int]) -> int:
 			part_1_inline = False
 			for part, article in enumerate(fetch._articles(page)[:2], start=1):
 				baseline = baseline_example(article, baseline_input_1)
-				got, info = first_extracted(article, part, current_input_1, part_1_inline)
+				got, info = extracted(article, part, current_input_1, part_1_inline)
 				if part == 1:
 					part_1_inline = info.startswith("inline")
 					baseline_input_1 = baseline[0] if baseline else None
-					current_input_1 = got[0] if got and "classic" in info else None
+					current_input_1 = got[0][0] if got and info.startswith("classic") else None
 				if expected[part] is None:
 					continue
-				ok, baseline_ok = matches(got, expected[part]), matches(baseline, expected[part])
+				ok, baseline_ok = matches(got, expected[part]), matches([baseline] if baseline else [], expected[part])
 				label = {(True, True): "ok", (True, False): "IMPROVED", (False, True): "REGRESSION",
 						 (False, False): "wrong (as before)"}[ok, baseline_ok]
 				print(f"{year}-{day:02d} p{part}: {label} ({info})")
 				if not ok:
-					print(f"\tgot {short(got)}\n\tlocal {short(expected[part])}")
+					print(f"\tgot {short(got[0] if got else None)}\n\tlocal {short(expected[part])}")
 				differences += label == "REGRESSION"
 	print(f"{differences} regression(s)")
 	return 1 if differences else 0

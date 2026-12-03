@@ -85,6 +85,7 @@ def _strip_tags(text: str) -> str:
 
 _ANSWER = re.compile(r"<code><em>(.*?)</em></code>|<em><code>(.*?)</code></em>", re.S)
 _PRE = re.compile(r"<pre><code>(.*?)</code></pre>", re.S)
+_NEXT_PRE = re.compile(r"\s*<pre><code>(.*?)</code></pre>", re.S)
 _INLINE_CODE = re.compile(r"<code>(.*?)</code>", re.S)
 
 
@@ -133,22 +134,65 @@ def _inline_examples(article: str) -> list[tuple[str, str]]:
 	return examples
 
 
-def extract_examples(article: str, allow_inline: bool = True) -> tuple[list[tuple[str, str]], bool]:
-	"""Returns the (input, answer) pairs of a part and whether they are given inline.
+def _blocks_announced_by(article: str, answer: re.Match) -> list[str] | None:
+	"""The <pre><code> blocks introduced by the paragraph holding the answer,
+	e.g. "This map contains <code><em>5</em></code> squares:" followed by the map.
+	None if the sentence holding the answer doesn't end with ':' right before a <pre>,
+	or if a block highlights parts of itself (an annotated illustration)."""
+	pre = _PRE.search(article, answer.end())
+	if pre is None:
+		return None
+	gap = article[answer.end():pre.start()]
+	if _ANSWER.search(gap) or "<p>" in gap:
+		return None
+	# answer and colon in the same sentence ("... score of 7036. Here's a path:" doesn't count)
+	rest = _strip_tags(gap).rstrip()
+	if not rest.endswith(":") or re.search(r"[.!?]\s", rest):
+		return None
+	blocks = []
+	while pre is not None:
+		if "<em>" in pre.group(1):
+			return None
+		blocks.append(_strip_tags(pre.group(1)))
+		pre = _NEXT_PRE.match(article, pre.end())
+	return blocks
+
+
+def _labelled_examples(article: str) -> list[tuple[str, str]]:
+	"""Examples whose answer is stated in the sentence announcing them. Only used
+	when there are at least two answers and every one announces a block: classic
+	puzzles state an answer after the example, even if a final answer like
+	"takes 22 steps:" is followed by an illustration."""
+	answers = list(_ANSWER.finditer(article))
+	announced = [_blocks_announced_by(article, answer) for answer in answers]
+	if len(answers) < 2 or any(blocks is None for blocks in announced):
+		return []
+	return [(block, _answer_text(answer)) for answer, blocks in zip(answers, announced)
+			for block in blocks if not _looks_like_illustration(block)]
+
+
+def extract_examples(article: str, allow_inline: bool = True) -> tuple[list[tuple[str, str]], str]:
+	"""Returns the (input, answer) pairs of a part and their style:
+	"classic", "inline" or "labelled".
 
 	Classic puzzles show one example input as the first <pre><code> block and
 	end with its answer. Some puzzles instead give several short inputs inline,
 	each followed by its answer; this is assumed when there is no usable <pre>
 	block (none, or only an illustration) and at least two inline pairs exist.
+	Others announce each <pre> block with its answer ("This map contains 5
+	squares:"), see _labelled_examples.
 	Part 2 of a classic puzzle often has no <pre> block and walks through the
 	part 1 example step by step, so callers pass allow_inline=False there."""
+	labelled = _labelled_examples(article)
+	if labelled:
+		return labelled, "labelled"
 	classic = _classic_example(article)
 	inline = _inline_examples(article) if allow_inline else []
 	if len(inline) >= 2 and (classic is None or _looks_like_illustration(classic[0])):
-		return inline, True
+		return inline, "inline"
 	if classic is not None and _looks_like_illustration(classic[0]):
-		return [], False
-	return ([classic] if classic else []), False
+		return [], "classic"
+	return ([classic] if classic else []), "classic"
 
 
 def _missing_examples(year: int, day: int, part: int) -> bool:
@@ -169,12 +213,12 @@ def ensure_examples(year: int, day: int) -> None:
 	# part 2 only appears on the page once part 1 is solved
 	for part, article in enumerate(_articles(page)[:2], start=1):
 		# a day sticks to one style: inline examples in part 2 only after inline examples in part 1
-		examples, inline = extract_examples(article, allow_inline=part == 1 or part_1_inline)
+		examples, style = extract_examples(article, allow_inline=part == 1 or part_1_inline)
 		if part == 1:
-			part_1_inline = inline
-			if not inline and examples:
+			part_1_inline = style == "inline"
+			if style == "classic" and examples:
 				classic_input_1 = examples[0][0]
-		elif not inline and classic_input_1 is not None:
+		elif style == "classic" and classic_input_1 is not None:
 			# part 2 usually reuses the example of part 1, only stating a new answer
 			answers = list(_ANSWER.finditer(article))
 			if not _PRE.search(article) and answers:
