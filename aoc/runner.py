@@ -12,9 +12,14 @@ PartSolver = Callable[[str, bool], str]
 
 
 def _ask_yes_no(question: str) -> bool:
-	answer = input(question).strip().lower()
-	while answer not in ("y", "n", "yes", "no"):
-		answer = input(f"\t[Invalid input]\n{question}").strip().lower()
+	"""Ctrl-D counts as no."""
+	try:
+		answer = input(question).strip().lower()
+		while answer not in ("y", "n", "yes", "no"):
+			answer = input(f"\t[Invalid input]\n{question}").strip().lower()
+	except EOFError:
+		print("n")
+		return False
 	return answer in ("y", "yes")
 
 
@@ -97,11 +102,36 @@ def _ask_answer(label: str) -> str:
 	return answer
 
 
+def _can_ask(year: int, day: int, part: int) -> bool:
+	"""Interactive, and the part's text is visible (part 2 only once part 1 is solved)."""
+	return sys.stdin.isatty() and (part == 1 or bool(data.get_output(year, day, 1)))
+
+
+def complete_examples(year: int, day: int, part: int) -> None:
+	"""Ask for the missing answers of examples that only have an input."""
+	if not _can_ask(year, day, part):
+		return
+	for example in data.get_examples(year, day, part):
+		if example.expected:
+			continue
+		preview = example.input.splitlines()
+		print(f"\tExample {example.number} has no expected answer. Its input:")
+		for line in preview[:5]:
+			print(f"\t\t{line}")
+		if len(preview) > 5:
+			print(f"\t\t... ({len(preview) - 5} more lines)")
+		answer = input(f"\tExpected answer for example {example.number} (empty = remove this example): ").strip()
+		if answer:
+			data.set_example_answer(year, day, part, example.number, answer)
+		else:
+			data.remove_example(year, day, part, example.number)
+			print(f"\tExample {example.number} removed.")
+
+
 def ask_examples(year: int, day: int, part: int) -> list[data.Example]:
 	"""Ask for the examples of a part interactively. Part 2 only once part 1 is solved,
 	its text is not visible before."""
-	if (not sys.stdin.isatty() or data.has_no_example(year, day, part)
-			or (part == 2 and not data.get_output(year, day, 1))):
+	if not _can_ask(year, day, part) or data.has_no_example(year, day, part):
 		return []
 	print("\tNo example yet.")
 	if part == 2:
@@ -143,6 +173,7 @@ def _timed(solver: PartSolver, input_str: str, is_example: bool) -> tuple[object
 def check_examples(year: int, day: int, part: int, solver: PartSolver) -> bool:
 	"""Run the solver on every example of the part; False on the first mismatch,
 	NotImplemented if the solver is not implemented. Asks for examples if there are none."""
+	complete_examples(year, day, part)
 	examples = data.get_examples(year, day, part) or ask_examples(year, day, part)
 	if not examples:
 		reason = "This part has no example" if data.has_no_example(year, day, part) else "No example"

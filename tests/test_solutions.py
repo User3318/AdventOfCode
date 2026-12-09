@@ -11,6 +11,9 @@ CASES = [(year, day, part)
 		 for year, day in solutions.discover()
 		 for part in range(1, len(solutions.load_solvers(year, day)) + 1)]
 IDS = [f"{year}-day{day:02d}-p{part}" for year, day, part in CASES]
+# parts explicitly marked as having no example (no_example_N.txt) have no example test
+EXAMPLE_CASES = [case for case in CASES if not data.has_no_example(*case)]
+EXAMPLE_IDS = [f"{year}-day{day:02d}-p{part}" for year, day, part in EXAMPLE_CASES]
 
 
 def _skip(year: int, day: int, part: int, reason: str) -> None:
@@ -24,7 +27,7 @@ def _solve(year: int, day: int, part: int, input_str: str, is_example: bool) -> 
 	return str(result)
 
 
-@pytest.mark.parametrize("year,day,part", CASES, ids=IDS)
+@pytest.mark.parametrize("year,day,part", EXAMPLE_CASES, ids=EXAMPLE_IDS)
 def test_example(year: int, day: int, part: int) -> None:
 	examples = [e for e in data.get_examples(year, day, part) if e.expected]
 	if not examples:

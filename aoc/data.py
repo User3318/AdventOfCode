@@ -99,6 +99,17 @@ def add_example(year: int, day: int, part: int, example_input: str, expected: st
 	return n
 
 
+def set_example_answer(year: int, day: int, part: int, n: int, expected: str) -> None:
+	write_text(year, day, example_names(part, n)[1], expected.strip() + "\n")
+
+
+def remove_example(year: int, day: int, part: int, n: int) -> None:
+	"""Empty the example's files (deleted files would be restored from the vault)."""
+	for name in example_names(part, n):
+		if data_file(year, day, name).exists():
+			write_text(year, day, name, "")
+
+
 def has_no_example(year: int, day: int, part: int) -> bool:
 	return bool(read_text(year, day, f"no_example_{part}.txt"))
 
