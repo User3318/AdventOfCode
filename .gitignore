@@ -5,10 +5,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# AoC content: not redistributable, downloaded via session token
-data/**/input.txt
-data/**/example_*
-# hand-written examples for puzzles the extraction gets wrong
-!data/**/override/example_*
-# private
-data/**/error_history_*
+# AoC content: not redistributable, stored encrypted in vault/ (see aoc/vault.py)
+data/

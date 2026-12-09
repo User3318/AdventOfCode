@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from typing import Callable
 
 from aoc import data
@@ -47,79 +48,147 @@ def copy_to_clipboard(result: str) -> None:
 
 
 
-def check_result(year: int, day: int, part: int, result: str) -> bool:
+def check_result(year: int, day: int, part: int, result: str, label: str) -> bool:
 	"""Compare against the accepted answer; if unknown, ask whether it was correct
 	and remember the decision (output_N.txt / error_history_N.txt)."""
 	expected = data.get_output(year, day, part)
 	if expected:
 		if result == expected:
-			print(f"\tPart {part}: {result} correct.")
+			print(f"\t{label}: {result} correct.")
 			return True
-		print(f"\tPart {part}: {result} incorrect (expected {expected}).")
+		print(f"\t{label}: {result} incorrect (expected {expected}).")
 		return False
 
 	if result in data.get_error_history(year, day, part):
-		print(f"\tPart {part}: {result} incorrect (already submitted).")
+		print(f"\t{label}: {result} incorrect (already submitted).")
 		return False
 
-	print(f"\tPart {part}: {result}")
+	print(f"\t{label}: {result} (unchecked)")
 	if not sys.stdin.isatty():
 		return False
-	if _ask_yes_no("\tUnchecked answer, copy to clipboard? (y/n): "):
+	if _ask_yes_no("\tCopy to clipboard? (y/n): "):
 		copy_to_clipboard(result)
-	if _ask_yes_no("\tWas answer correct? (y/n): "):
+	if _ask_yes_no("\tWas the answer correct? (y/n): "):
 		data.write_output(year, day, part, result)
-		print(f"\tPart {part}: {result} is now marked correct.")
+		print(f"\t{result} is now marked correct.")
 		return True
 	data.append_to_error_history(year, day, part, result)
-	print(f"\tPart {part}: {result} is now marked incorrect.")
+	print(f"\t{result} is now marked incorrect.")
 	return False
+
+
+def _read_multiline(prompt: str) -> str:
+	"""Read pasted lines (blank lines allowed) until Ctrl-D."""
+	print(prompt)
+	lines = []
+	while True:
+		try:
+			lines.append(input())
+		except EOFError:
+			break
+	text = "\n".join(lines).strip("\n")
+	return text + "\n" if text.strip() else ""
+
+
+def _ask_answer(label: str) -> str:
+	answer = input(f"\tExpected answer for {label}: ").strip()
+	while not answer:
+		answer = input(f"\tExpected answer for {label} (must not be empty): ").strip()
+	return answer
+
+
+def ask_examples(year: int, day: int, part: int) -> list[data.Example]:
+	"""Ask for the examples of a part interactively. Part 2 only once part 1 is solved,
+	its text is not visible before."""
+	if (not sys.stdin.isatty() or data.has_no_example(year, day, part)
+			or (part == 2 and not data.get_output(year, day, 1))):
+		return []
+	print("\tNo example yet.")
+	if part == 2:
+		part_1 = data.get_examples(year, day, 1)
+		if part_1 and _ask_yes_no(f"\tReuse the {len(part_1)} example input(s) of part 1? (y/n): "):
+			for example in part_1:
+				answer = _ask_answer(f"part 1 example {example.number}")
+				data.add_example(year, day, part, example.input, answer)
+			if not _ask_yes_no("\tAdd another example? (y/n): "):
+				return data.get_examples(year, day, part)
+	while True:
+		example_input = _read_multiline(
+			f"\tPaste example input, finish with Ctrl-D on an empty line (empty = skip):")
+		if not example_input:
+			if not data.get_examples(year, day, part) and _ask_yes_no(
+					"\tThis part has no example, don't ask again? (y/n): "):
+				data.mark_no_example(year, day, part)
+			break
+		n = data.add_example(year, day, part, example_input, _ask_answer("this example"))
+		print(f"\tSaved as example {n}.")
+		if not _ask_yes_no("\tAdd another example? (y/n): "):
+			break
+	return data.get_examples(year, day, part)
+
+
+def _format_ms(seconds: float) -> str:
+	ms = seconds * 1000
+	if ms < 1:
+		return f"{ms:.2f} ms"
+	return f"{ms:.1f} ms" if ms < 100 else f"{ms:,.0f} ms"
+
+
+def _timed(solver: PartSolver, input_str: str, is_example: bool) -> tuple[object, str]:
+	start = time.perf_counter()
+	result = solver(input_str, is_example)
+	return result, _format_ms(time.perf_counter() - start)
 
 
 def check_examples(year: int, day: int, part: int, solver: PartSolver) -> bool:
 	"""Run the solver on every example of the part; False on the first mismatch,
-	NotImplemented if the solver is not implemented."""
-	examples = data.get_examples(year, day, part)
+	NotImplemented if the solver is not implemented. Asks for examples if there are none."""
+	examples = data.get_examples(year, day, part) or ask_examples(year, day, part)
 	if not examples:
-		print(f"\tPart {part}: no example input, skipping example check.")
+		reason = "This part has no example" if data.has_no_example(year, day, part) else "No example"
+		print(f"\t{reason}, skipping example check.")
 		return True
 	for example in examples:
-		label = f"example {example.number}" + (" (override)" if example.is_override else "")
-		result = solver(example.input, True)
+		result, duration = _timed(solver, example.input, True)
 		if result is NotImplemented:
 			return NotImplemented
-		if example.expected and str(result) != example.expected:
-			print(f"\tPart {part}: {label} failed, expected {example.expected}, got {result}")
-			return False
+		label = f"Example {example.number} ({duration})"
 		if not example.expected:
-			print(f"\tPart {part}: {label} result {result} (no expected example output)")
+			print(f"\t{label}: {result} (no expected answer)")
+		elif str(result) == example.expected:
+			print(f"\t{label}: {result} correct.")
+		else:
+			print(f"\t{label}: {result} incorrect (expected {example.expected}).")
+			return False
 	return True
 
 
 def solve_parts(year: int, day: int, *part_solvers: PartSolver) -> bool:
-	"""Run each part on the example first; only if it matches, run on the real input."""
+	"""Run each part on the examples first; only if they match, run on the real input."""
 	solved = True
 	for part, solver in enumerate(part_solvers, start=1):
+		print(f"PART {part}:")
 		examples_ok = check_examples(year, day, part, solver)
 		if examples_ok is NotImplemented:
-			print(f"\tPart {part}: not implemented.")
+			print("\tNot implemented.")
 			solved = False
 			continue
 		if not examples_ok:
+			print("\tSkipping puzzle input.")
 			solved = False
 			continue
 
 		input_str = data.get_input(year, day)
 		if not input_str:
-			print(f"\tPart {part}: no input.")
+			print("\tNo puzzle input.")
 			solved = False
 			continue
-		result = solver(input_str, False)
+		result, duration = _timed(solver, input_str, False)
 		if result is NotImplemented:
-			print(f"\tPart {part}: not implemented.")
+			print("\tNot implemented.")
 			solved = False
 			continue
-		solved &= check_result(year, day, part, str(result))
+		solved &= check_result(year, day, part, str(result), f"Puzzle ({duration})")
 	if solved:
-		print(f"\tDay {day} solved!")
+		print(f"Day {day} solved!")
 	return solved

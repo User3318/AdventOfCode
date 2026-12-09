@@ -8,7 +8,7 @@ import argparse
 import datetime
 import sys
 
-from aoc import data, solutions
+from aoc import data, solutions, vault
 from aoc.runner import solve_parts
 
 
@@ -23,6 +23,7 @@ def run_day(year: int, day: int) -> bool:
 		file = solutions.create_solution(year, day)
 		print(f"Created {file.relative_to(data.ROOT)}")
 	print(f"{year} Day {day}:")
+	vault.pack_day(year, day)  # picks up files edited by hand in data/
 	return solve_parts(year, day, *solutions.load_solvers(year, day))
 
 
